@@ -68,6 +68,12 @@ export default function App() {
     a.play()
       .then(() => {
         playing.current = true
+        // phone lock-screen / notification shows this instead of the song's name
+        try {
+          if ('mediaSession' in navigator && window.MediaMetadata) {
+            navigator.mediaSession.metadata = new window.MediaMetadata({ title: `For ${content.herName} 💗`, artist: content.fromName || '' })
+          }
+        } catch { /* optional */ }
         const t0 = performance.now()
         const fade = (t) => {
           const v = Math.min(1, (t - t0) / 3500) * 0.6
