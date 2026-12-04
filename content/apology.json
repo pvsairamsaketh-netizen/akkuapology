@@ -1,0 +1,128 @@
+{
+  "herName": "Akku",
+  "hisName": "Saki",
+  "fromName": "Your Saki",
+  "intro": {
+    "lanternEyebrow": "✦ a night of lanterns, for you ✦",
+    "lanternCaptions": [
+      "Some words are too heavy to say out loud…",
+      "so I wrote them on lanterns and gave them to the sky.",
+      "Every one carries a sorry — and a reason I love you.",
+      "Until the whole sky says it with me…"
+    ],
+    "lanternWords": ["sorry", "your smile", "I miss you", "forgive me", "your laugh", "my Bubu", "forever", "I'm sorry", "my home", "always you"],
+    "lanternFinal": "I’m sorry, Akku",
+    "lanternFinalSub": "the whole sky is saying it with me 💗",
+    "eyebrow": "a little something for",
+    "subtitle": "someone has something very important to tell you...",
+    "hint": "tap the letter 💌",
+    "shyTitle": "Wait wait wait... 🙈",
+    "shyText": "The letter is too shy to open right now. First, let me tell you a little story about Bubu & Dudu… (yes, this is a trap. a cute one.)",
+    "shyButton": "Okay, tell me the story 📖"
+  },
+  "storyTitle": "The Story of Bubu & Dudu",
+  "story": [
+    {
+      "scene": "angry",
+      "numeral": "I",
+      "title": "The Storm",
+      "narration": "One day, Bubu got really, really upset. And it was all Dudu’s fault. A little rain cloud started following her everywhere she went."
+    },
+    {
+      "scene": "flowers",
+      "numeral": "II",
+      "title": "The Flowers",
+      "narration": "Dudu ran to get her favourite flowers. But Bubu just turned away. Because flowers can’t fix everything, Dudu."
+    },
+    {
+      "scene": "dance",
+      "numeral": "III",
+      "title": "The Silly Dance",
+      "narration": "So Dudu tried his silliest, most embarrassing dance. And Bubu peeked… just a tiny bit.",
+      "hint": "tap Dudu to make him jump 💃"
+    },
+    {
+      "scene": "ears",
+      "numeral": "IV",
+      "title": "Kaan Pakad Ke Sorry",
+      "narration": "Then Dudu held his ears and said sorry. Again. And again. And again. Because he truly, truly meant it."
+    },
+    {
+      "scene": "console",
+      "numeral": "V",
+      "title": "The Tears",
+      "narration": "Bubu started crying, and Dudu’s heart broke. He didn’t want to win the fight anymore. He only wanted her to be okay.",
+      "hint": "rub Bubu’s face gently to wipe her tears 🫳",
+      "interactive": true
+    },
+    {
+      "scene": "hug",
+      "numeral": "VI",
+      "title": "The Hug",
+      "narration": "And Dudu held her close and whispered: “I’m sorry. I’m here. I’m not going anywhere.”",
+      "hint": "press & hold to hug them tighter 🫂",
+      "interactive": true
+    }
+  ],
+  "storyEnd": {
+    "button": "Saki has one more thing to say ›"
+  },
+  "loading": [
+    "Locating the letter... 📍",
+    "Checking how angry Akku is... 😰",
+    "Anger level: 97%... 82%... 41%... 🥺",
+    "Bribing with chocolates... 🍫",
+    "Letter found 💌"
+  ],
+  "letter": {
+    "envelopeTitle": "This one is real. I promise. 💌",
+    "greeting": "My dearest Akku,",
+    "paragraphs": [
+      "I’ve been sitting here trying to find the right words, and every single one feels too small for how sorry I am.",
+      "I hurt you, and I should never have done that. There’s no excuse — not my mood, not my ego, not anything. You deserved patience and softness, and I gave you something else. I am truly, deeply, extremely sorry for my mistakes.",
+      "The moment I saw you upset, nothing else mattered. Your smile is my favourite place in the whole world, and knowing I’m the reason it disappeared, even for a little while, hurts more than anything.",
+      "I’m not writing this just to make the fight go away. I’m writing it because I understand where I went wrong, and I’m going to do better — not just in words, but in how I treat you, every single day.",
+      "You are my peace, my best friend, my favourite person, my Bubu. Please let your Saki make it right."
+    ],
+    "closing": "Forever yours,",
+    "signature": "Your Saki 🐻"
+  },
+  "forgive": {
+    "question": "Will you forgive your Saki? 🥺",
+    "yes": "Yes 💗",
+    "noTexts": [
+      "No",
+      "Are you sure?",
+      "Really sure? 🥺",
+      "Think again...",
+      "Saki will cry 😭",
+      "Pleaseee 🙏",
+      "You can’t catch this button anyway 😜"
+    ],
+    "thanks": "Yayyy! 🥹💗 Thank you, my Bubu.",
+    "surpriseButton": "🎁 Open your surprise"
+  },
+  "surprise": {
+    "boxTitle": "One last thing… 🎁",
+    "tapTexts": ["Tap the gift 🎁", "Harder! 😆", "One more time... 🥁"],
+    "galleryTitle": "Us 💞",
+    "heartText": "every reason I smile",
+    "universeTitle": "our little universe",
+    "galleryHint": "drag to spin · tap a photo"
+  },
+  "promise": {
+    "title": "My promise to you",
+    "text": "I promise I won’t repeat this mistake. I’ll listen more, react less, and choose you — every single time. You will never have to feel like this because of me again.",
+    "holdLabel": "Hold the heart to accept my promise 🤞",
+    "sealed": "Promise sealed. Forever & always. 🔒❤️",
+    "finalLine": "I love you, Akku"
+  },
+  "photoCaptions": [
+    "my favourite person 💗",
+    "you & me, always",
+    "this smile >>> everything",
+    "my home is you",
+    "forever starts here",
+    "us. just us. 🤍"
+  ]
+}
