@@ -295,7 +295,6 @@ img { display: block; max-width: 100%; }
 .heart-outline { fill: rgba(255,255,255,.08); stroke: #ffb3c7; stroke-width: 2.5; }
 .heart-liquid { fill: #ff4f86; transition: y .9s cubic-bezier(.3,1.2,.5,1); }
 .loader-line { font-size: clamp(1.05rem, 4vw, 1.3rem); min-height: 1.6em; margin: 0; }
-.skip-btn { position: fixed; right: 18px; bottom: 18px; background: none; border: 0; color: var(--muted); font-size: 0.9rem; }
 
 /* ---------- Letter ---------- */
 .letter-stage { perspective: 1200px; }

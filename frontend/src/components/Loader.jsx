@@ -43,7 +43,6 @@ export default function Loader({ lines, onDone }) {
           {lines[i]}
         </motion.p>
       </AnimatePresence>
-      <button className="skip-btn" onClick={onDone}>skip ›</button>
     </section>
   )
 }
