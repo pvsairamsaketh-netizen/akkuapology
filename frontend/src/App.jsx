@@ -46,8 +46,9 @@ export default function App() {
     const s = new URLSearchParams(window.location.search).get('stage')
     return STAGES.includes(s) ? s : 'intro'
   })
-  const [musicOn, setMusicOn] = useState(false)
+  const [opened, setOpened] = useState(!FALLBACK.music)
   const audioRef = useRef(null)
+  const playing = useRef(false)
   useMagnetic()
 
   useEffect(() => {
@@ -59,16 +60,45 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }, [stage])
 
+  // Hidden background song: gentle fade-in, loops, pauses while the app is in the background.
   const startMusic = () => {
     const a = audioRef.current
-    if (!a || musicOn) return
-    a.volume = 0.5
-    a.play().then(() => setMusicOn(true)).catch(() => {})
+    if (!a || playing.current) return
+    a.volume = 0
+    a.play()
+      .then(() => {
+        playing.current = true
+        const t0 = performance.now()
+        const fade = (t) => {
+          const v = Math.min(1, (t - t0) / 3500) * 0.6
+          a.volume = v
+          if (v < 0.6) requestAnimationFrame(fade)
+        }
+        requestAnimationFrame(fade)
+      })
+      .catch(() => {})
   }
-  const toggleMusic = () => {
-    const a = audioRef.current
-    if (!a) return
-    if (musicOn) { a.pause(); setMusicOn(false) } else startMusic()
+  useEffect(() => {
+    const onVis = () => {
+      const a = audioRef.current
+      if (!a || !playing.current) return
+      if (document.hidden) a.pause()
+      else a.play().catch(() => {})
+    }
+    document.addEventListener('visibilitychange', onVis)
+    // any first interaction also starts the song (e.g. when opened via ?stage=…)
+    const first = () => startMusic()
+    window.addEventListener('pointerdown', first, { once: true })
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('pointerdown', first)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const open = () => {
+    startMusic()
+    setOpened(true)
   }
 
   const go = (s) => () => setStage(s)
@@ -80,16 +110,32 @@ export default function App() {
       <div className="grain" aria-hidden />
       <CursorTrail />
 
-      {content.music && (
-        <>
-          <audio ref={audioRef} src={content.music} loop preload="auto" />
-          <button className={`music-btn ${musicOn ? 'on' : ''}`} onClick={toggleMusic} aria-label="Toggle music">
-            {musicOn ? '♫' : '♪'}
-          </button>
-        </>
-      )}
+      {content.music && <audio ref={audioRef} src={content.music} loop preload="auto" playsInline />}
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
+        {!opened && (
+          <motion.button
+            className="gate"
+            onClick={open}
+            exit={{ opacity: 0, scale: 1.08, filter: 'blur(12px)' }}
+            transition={{ duration: 1 }}
+            aria-label="Tap to begin"
+          >
+            <motion.span className="gate-eyebrow" initial={{ opacity: 0, letterSpacing: '1em' }} animate={{ opacity: 1, letterSpacing: '0.45em' }} transition={{ duration: 1.8 }}>
+              ✦ for {content.herName} ✦
+            </motion.span>
+            <span className="gate-heart">
+              <i /><i />
+              <b>❤</b>
+            </span>
+            <motion.span className="gate-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
+              tap anywhere to begin
+            </motion.span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {opened && <AnimatePresence mode="wait">
         <motion.main key={stage} className={`page page-${stage}`} variants={pageVariants} initial="initial" animate="animate" exit="exit">
           {stage === 'intro' && <Intro content={content} onNext={go('story')} onFirstTouch={startMusic} />}
           {stage === 'story' && <Story content={content} onDone={go('loading')} />}
@@ -97,7 +143,7 @@ export default function App() {
           {stage === 'letter' && <Letter content={content} onNext={go('surprise')} />}
           {stage === 'surprise' && <Surprise content={content} onReplay={go('intro')} />}
         </motion.main>
-      </AnimatePresence>
+      </AnimatePresence>}
     </>
   )
 }

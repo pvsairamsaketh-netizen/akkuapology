@@ -12,14 +12,22 @@ const bundledPhotos = Object.keys(photoModules)
   .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
   .map((k, i) => ({ url: photoModules[k], caption: fallback.photoCaptions?.[i] || '' }))
 
-export const FALLBACK = { ...fallback, photos: bundledPhotos, music: null }
+// Optional background song: backend/apology/static/apology/music.(mp3|m4a|aac|ogg)
+const musicModules = import.meta.glob('../../backend/apology/static/apology/music.{mp3,m4a,aac,ogg,MP3,M4A}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+const bundledMusic = Object.values(musicModules)[0] || null
+
+export const FALLBACK = { ...fallback, photos: bundledPhotos, music: bundledMusic }
 
 export async function fetchContent() {
   try {
     const res = await fetch('/api/content/', { headers: { Accept: 'application/json' } })
     if (!res.ok) throw new Error(res.statusText)
     const data = await res.json()
-    return { ...FALLBACK, ...data, photos: data.photos?.length ? data.photos : bundledPhotos }
+    return { ...FALLBACK, ...data, photos: data.photos?.length ? data.photos : bundledPhotos, music: bundledMusic || data.music }
   } catch {
     return FALLBACK
   }

@@ -9,3 +9,6 @@ __pycache__/
 .env
 .vercel
 .env*
+
+# background song: deployed to Vercel, kept out of the public repo
+backend/apology/static/apology/music.*
