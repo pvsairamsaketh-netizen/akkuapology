@@ -6,7 +6,10 @@ import PhotoHeart from './PhotoHeart'
 import ParticleText from './ParticleText'
 import Fireworks from './Fireworks'
 import Tilt from './Tilt'
+import ReasonJar from './ReasonJar'
+import WishSky from './WishSky'
 import { HugScene } from './Scenes'
+import SkyPortrait from './SkyPortrait'
 import { heartBurst, heartRain } from './confetti'
 import { useHold } from './hooks'
 import { sendResponse } from '../api'
@@ -121,10 +124,18 @@ export default function Surprise({ content, onReplay }) {
   const [phase, setPhase] = useState('box')
   const [lb, setLb] = useState(null)
   const [sealed, setSealed] = useState(false)
+  const [portrait, setPortrait] = useState(false)
   const finaleRef = useRef(null)
   const photos = content.photos || []
   const S = content.surprise
   const P = content.promise
+  const PT = content.portrait || {}
+  const portraitPhoto = photos.find((ph) => PT.photo && ph.url.includes(PT.photo))
+  const afterPromise = () => {
+    // her face is drawn in the stars first, then the "I love you" finale
+    if (portraitPhoto) setTimeout(() => setPortrait(true), 2600)
+    else setSealed(true)
+  }
   const finalH = Math.round(Math.min(190, Math.max(110, window.innerWidth * 0.3)))
 
   useEffect(() => {
@@ -155,6 +166,7 @@ export default function Surprise({ content, onReplay }) {
                 </motion.h3>
                 <Carousel3D photos={photos} onOpen={setLb} />
                 <p className="hint">{S.galleryHint}</p>
+                {content.jar && <ReasonJar jar={content.jar} />}
               </>
             ) : (
               <p className="hint">(photos are loading… 💗)</p>
@@ -164,7 +176,7 @@ export default function Surprise({ content, onReplay }) {
               <Tilt className="glass promise-card">
                 <h3 className="script">{P.title}</h3>
                 <p className="promise-text">{P.text}</p>
-                <PromiseHold promise={P} onSealed={() => setSealed(true)} />
+                <PromiseHold promise={P} onSealed={afterPromise} />
               </Tilt>
             </motion.div>
 
@@ -173,12 +185,25 @@ export default function Surprise({ content, onReplay }) {
                 <ParticleText text={P.finalLine} height={finalH} />
                 <div className="final-hug"><HugScene /></div>
                 <p className="final-sign">— {content.fromName} 🐻💗</p>
+                {content.wishes && <WishSky wishes={content.wishes} />}
                 <Fireworks duration={9000} rate={420} />
               </motion.div>
             )}
 
             <button className="replay" onClick={onReplay}>↺ replay from the start</button>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {portrait && (
+          <SkyPortrait
+            photoUrl={portraitPhoto.url}
+            crop={PT.crop || [0.15, 0.04, 0.72, 0.53]}
+            captionStart={PT.captionStart}
+            captionEnd={PT.captionEnd}
+            onDone={() => { setPortrait(false); setSealed(true) }}
+          />
         )}
       </AnimatePresence>
 

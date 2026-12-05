@@ -117,6 +117,46 @@
     "sealed": "Promise sealed. Forever & always. 🔒❤️",
     "finalLine": "I love you, Akku"
   },
+  "jar": {
+    "title": "a jar of reasons I love you",
+    "tag": "reasons I love you",
+    "hint": "tap the jar 💌",
+    "another": "another one 💌",
+    "done": "That’s 12… but honestly, there are a million more 💗",
+    "reasons": [
+      "the way your eyes smile before your lips do",
+      "how you hug teddies like they’re real people 🧸",
+      "your laugh — it’s my favourite song",
+      "you make ordinary days feel like festivals",
+      "you believe in me even when I don’t",
+      "your patience with my silly mistakes",
+      "the way you say my name",
+      "how much you care for everyone around you",
+      "our late-night talks that never feel long enough",
+      "you’re my best friend and my home",
+      "you make me want to be a better man",
+      "because you’re you, Akku — and that’s everything"
+    ]
+  },
+  "wishes": {
+    "title": "Catch a shooting star ✨",
+    "subtitle": "each one carries a wish I have for us",
+    "done": "All my wishes have one thing in common: you. 💗",
+    "list": [
+      "to see you smile every single day",
+      "to grow old holding your hand",
+      "to never be the reason you cry again",
+      "to make every fight end in a hug",
+      "to dance with you in the rain",
+      "to keep falling for you, again and again"
+    ]
+  },
+  "portrait": {
+    "photo": "img4",
+    "crop": [0.04, 0.13, 0.74, 0.52],
+    "captionStart": "Before I say it… let me draw the most beautiful thing in my sky ✨",
+    "captionEnd": "my favourite face in the whole universe 💗"
+  },
   "photoCaptions": [
     "my favourite person 💗",
     "you & me, always",
