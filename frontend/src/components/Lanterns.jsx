@@ -1,3 +1,4 @@
+import { DPR, LITE } from '../perf'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Bear from './Bear'
@@ -102,7 +103,7 @@ export default function Lanterns({ content, onDone }) {
     const words = t.lanternWords || []
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      dpr = Math.min(DPR, LITE ? 1.25 : 1.75)
       W = wrapRef.current.clientWidth
       H = wrapRef.current.clientHeight
       horizon = H * 0.74
@@ -115,7 +116,7 @@ export default function Lanterns({ content, onDone }) {
     resize()
 
     const small = W < 600
-    const COUNT = small ? 130 : 210
+    const COUNT = LITE ? (small ? 95 : 130) : small ? 130 : 210
     const lanterns = []
     for (let i = 0; i < COUNT; i++) {
       // heart target: mostly filled area, some outline for a crisp edge
@@ -243,7 +244,7 @@ export default function Lanterns({ content, onDone }) {
         ctx.drawImage(l.sprite, l.x - size / 2, l.y - size / 2, size, size)
 
         // reflection on the lake
-        if (l.y < horizon && (!small || l.z > 0.55)) {
+        if (l.y < horizon && (!LITE || l.z > 0.6)) {
           const ry = horizon + (horizon - l.y) * 0.5
           if (ry < H) {
             const ra = 0.22 * (1 - (ry - horizon) / (H - horizon)) * flick

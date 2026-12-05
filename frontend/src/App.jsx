@@ -1,3 +1,4 @@
+import { LITE } from './perf'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { fetchContent, FALLBACK } from './api'
@@ -15,11 +16,17 @@ import PhoneMagic, { enableMotion } from './components/PhoneMagic'
 
 const STAGES = ['intro', 'story', 'loading', 'letter', 'surprise']
 
-const pageVariants = {
-  initial: { opacity: 0, scale: 1.04, filter: 'blur(14px)' },
-  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.9, ease: [0.2, 0.8, 0.2, 1] } },
-  exit: { opacity: 0, scale: 0.96, filter: 'blur(14px)', transition: { duration: 0.55 } },
-}
+const pageVariants = LITE
+  ? {
+      initial: { opacity: 0, scale: 1.03 },
+      animate: { opacity: 1, scale: 1, transition: { duration: 0.8, ease: [0.2, 0.8, 0.2, 1] } },
+      exit: { opacity: 0, scale: 0.97, transition: { duration: 0.5 } },
+    }
+  : {
+      initial: { opacity: 0, scale: 1.04, filter: 'blur(14px)' },
+      animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.9, ease: [0.2, 0.8, 0.2, 1] } },
+      exit: { opacity: 0, scale: 0.96, filter: 'blur(14px)', transition: { duration: 0.55 } },
+    }
 
 /** Buttons gently pull toward the cursor (desktop only). Uses CSS `translate` so it never fights transforms. */
 function useMagnetic() {

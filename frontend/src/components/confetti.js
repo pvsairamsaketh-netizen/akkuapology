@@ -1,4 +1,5 @@
 import confetti from 'canvas-confetti'
+import { FX } from '../perf'
 
 let heartShape
 function hearts() {
@@ -24,6 +25,7 @@ export function heartBurst(opts = {}) {
     scalar: 1.4,
     zIndex: 9999,
     ...opts,
+    particleCount: Math.round((opts.particleCount || 120) * FX),
   })
 }
 
@@ -31,8 +33,8 @@ export function heartRain(ms = 2500) {
   const end = Date.now() + ms
   const shape = hearts()
   ;(function frame() {
-    confetti({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors: PINKS, shapes: shape ? [shape] : ['circle'], scalar: 1.3, zIndex: 9999 })
-    confetti({ particleCount: 4, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors: PINKS, shapes: shape ? [shape] : ['circle'], scalar: 1.3, zIndex: 9999 })
+    confetti({ particleCount: FX < 1 ? 2 : 4, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors: PINKS, shapes: shape ? [shape] : ['circle'], scalar: 1.3, zIndex: 9999 })
+    confetti({ particleCount: FX < 1 ? 2 : 4, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors: PINKS, shapes: shape ? [shape] : ['circle'], scalar: 1.3, zIndex: 9999 })
     if (Date.now() < end) requestAnimationFrame(frame)
   })()
 }

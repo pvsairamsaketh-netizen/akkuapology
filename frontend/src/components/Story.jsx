@@ -1,3 +1,4 @@
+import { LITE } from '../perf'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Scene from './Scenes'
@@ -23,7 +24,7 @@ function Narration({ text, onDone }) {
 function Bokeh() {
   const dots = useMemo(
     () =>
-      Array.from({ length: 16 }, (_, i) => ({
+      Array.from({ length: LITE ? 7 : 16 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
         top: Math.random() * 100,
@@ -39,7 +40,7 @@ function Bokeh() {
       {dots.map((d) => (
         <span
           key={d.id}
-          style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size, height: d.size, background: d.hue, '--d': d.depth, animationDuration: `${d.dur}s` }}
+          style={{ left: `${d.left}%`, top: `${d.top}%`, width: d.size * 1.6, height: d.size * 1.6, background: `radial-gradient(closest-side, ${d.hue}, transparent)`, '--d': d.depth, animationDuration: `${d.dur}s` }}
         />
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { DPR, LITE, FX } from '../perf'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -194,7 +195,7 @@ export default function SkyPortrait({ photoUrl, crop, captionStart, captionEnd, 
     img.onerror = () => doneRef.current?.()
     img.onload = () => {
       if (!alive) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = DPR
       const W = wrapRef.current.clientWidth
       const H = wrapRef.current.clientHeight
       canvas.width = W * dpr

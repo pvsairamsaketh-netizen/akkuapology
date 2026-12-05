@@ -18,26 +18,34 @@ export function enableMotion() {
 export default function PhoneMagic() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const root = document.documentElement
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf
+    // move only the layers that need it (no whole-page style recalculation),
+    // and stop working entirely once the motion has settled
+    const LAYERS = [['.sky .stars', -14, -14], ['.nebula', -34, -26], ['.floating-hearts', 22, 18], ['.lan-moon', -18, -12], ['.lan-mountains', -10, 0]]
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0
+    const apply = () => {
+      for (const [sel, mx, my] of LAYERS) {
+        const el = document.querySelector(sel)
+        if (el) el.style.translate = `${(cx * mx).toFixed(1)}px ${(cy * my).toFixed(1)}px`
+      }
+    }
     const loop = () => {
       cx += (tx - cx) * 0.08
       cy += (ty - cy) * 0.08
-      root.style.setProperty('--tilt-x', cx.toFixed(3))
-      root.style.setProperty('--tilt-y', cy.toFixed(3))
-      raf = requestAnimationFrame(loop)
+      apply()
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(loop) : 0
     }
-    raf = requestAnimationFrame(loop)
-
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop) }
     const onOrient = (e) => {
       if (e.gamma == null) return
       tx = Math.max(-1, Math.min(1, e.gamma / 30))
       ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30))
+      kick()
     }
     const onMouse = (e) => {
       if (e.pointerType !== 'mouse') return
       tx = (e.clientX / window.innerWidth - 0.5) * 2
       ty = (e.clientY / window.innerHeight - 0.5) * 2
+      kick()
     }
     let last = 0
     const onShake = (e) => {

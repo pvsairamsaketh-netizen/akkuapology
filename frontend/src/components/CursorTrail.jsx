@@ -1,3 +1,4 @@
+import { DPR, TOUCH } from '../perf'
 import { useEffect, useRef } from 'react'
 
 const COLORS = ['#ff4f86', '#ff8fb1', '#ffd1e0', '#ffffff', '#ffb3c7', '#e0a3ff']
@@ -31,7 +32,7 @@ export default function CursorTrail() {
     const ring = { x: -100, y: -100 }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = DPR
       canvas.width = window.innerWidth * dpr
       canvas.height = window.innerHeight * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -62,6 +63,7 @@ export default function CursorTrail() {
         const hot = e.target instanceof Element && e.target.closest(INTERACTIVE)
         ringRef.current.classList.toggle('hot', !!hot)
       }
+      if (TOUCH) return
       const now = performance.now()
       if (now - last < 18) return
       last = now
@@ -74,7 +76,14 @@ export default function CursorTrail() {
     }
     const onUp = () => ringRef.current?.classList.remove('press')
 
+    let dirty = true
     const tick = () => {
+      if (!parts.length && !rings.length && !fine) {
+        if (dirty) { ctx.clearRect(0, 0, canvas.width, canvas.height); dirty = false }
+        raf = requestAnimationFrame(tick)
+        return
+      }
+      dirty = true
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       for (const r of rings) {
         r.r += (90 - r.r) * 0.09

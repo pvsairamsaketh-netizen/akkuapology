@@ -1,3 +1,4 @@
+import { DPR, LITE } from '../perf'
 import { useEffect, useRef } from 'react'
 
 const GRADIENTS = ['intro', 'reels', 'loading', 'letter', 'surprise']
@@ -15,7 +16,7 @@ export default function Sky({ stage }) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = DPR
       w = window.innerWidth
       h = window.innerHeight
       canvas.width = w * dpr
@@ -23,7 +24,7 @@ export default function Sky({ stage }) {
       canvas.style.width = w + 'px'
       canvas.style.height = h + 'px'
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.round((w * h) / 6500)
+      const count = Math.round((w * h) / (LITE ? 12000 : 6500))
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -36,7 +37,10 @@ export default function Sky({ stage }) {
     resize()
     window.addEventListener('resize', resize)
 
+    let skip = false
     const draw = (t) => {
+      // light devices: stars twinkle at 30fps (indistinguishable, half the work)
+      if (LITE && (skip = !skip)) { raf = requestAnimationFrame(draw); return }
       ctx.clearRect(0, 0, w, h)
       for (const s of stars) {
         const a = reduce ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(s.p + t * s.s))

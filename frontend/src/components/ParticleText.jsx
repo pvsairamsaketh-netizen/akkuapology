@@ -1,3 +1,4 @@
+import { DPR, LITE, FX } from '../perf'
 import { useEffect, useRef } from 'react'
 
 const COLORS = ['#ffffff', '#ffe3ec', '#ffd1e0', '#ff8fb1', '#ff4f86', '#e0a3ff', '#ffd27a']
@@ -24,7 +25,7 @@ export default function ParticleText({ text, height = 180, font = 'Dancing Scrip
     const build = async () => {
       try { await document.fonts.load(`${weight} 80px "${font}"`) } catch { /* fallback font */ }
       if (!alive || !wrap.current) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = DPR
       w = wrap.current.clientWidth
       h = height
       canvas.width = w * dpr
@@ -55,7 +56,7 @@ export default function ParticleText({ text, height = 180, font = 'Dancing Scrip
         for (let y = 0; y < h; y += gap) for (let x = 0; x < w; x += gap) if (data[(y * w + x) * 4 + 3] > 140) targets.push([x, y])
       }
       sample()
-      while (targets.length > 3200) { gap += 1; sample() }
+      while (targets.length > (LITE ? 1500 : 3200)) { gap += 1; sample() }
 
       const old = parts
       parts = targets.map(([tx, ty], i) => {

@@ -1,3 +1,4 @@
+import { DPR, LITE, FX } from '../perf'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -19,7 +20,7 @@ export default function Fireworks({ duration = 6000, rate = 380 }) {
     let lastLaunch = 0
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = DPR
       w = window.innerWidth
       h = window.innerHeight
       canvas.width = w * dpr
@@ -42,7 +43,7 @@ export default function Fireworks({ duration = 6000, rate = 380 }) {
     }
 
     const explode = (r) => {
-      const n = r.heart ? 90 : 110
+      const n = Math.round((r.heart ? 90 : 110) * FX)
       const s = 0.22 + Math.random() * 0.12
       for (let i = 0; i < n; i++) {
         let vx, vy
@@ -68,7 +69,7 @@ export default function Fireworks({ duration = 6000, rate = 380 }) {
 
     const tick = (t) => {
       const elapsed = t - start
-      if (elapsed < duration && t - lastLaunch > rate) {
+      if (elapsed < duration && t - lastLaunch > rate / FX) {
         launch()
         if (Math.random() < 0.35) launch()
         lastLaunch = t

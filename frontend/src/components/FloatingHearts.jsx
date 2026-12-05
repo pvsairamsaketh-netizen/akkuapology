@@ -1,8 +1,9 @@
+import { LITE } from '../perf'
 import { useMemo } from 'react'
 
 const GLYPHS = ['💗', '💕', '💖', '🤍', '❤️', '💞', '✨']
 
-export default function FloatingHearts({ count = 18 }) {
+export default function FloatingHearts({ count = LITE ? 9 : 18 }) {
   const hearts = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
