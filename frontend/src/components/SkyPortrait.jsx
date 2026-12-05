@@ -129,10 +129,10 @@ function prepare(img, crop, w, h) {
 
   // shading: diagonal hatch strokes across the oval
   const hatch = []
-  const hs = Math.max(8, w / 34)
-  for (let k = -h; k < w + h; k += hs * 1.1) {
+  const hs = Math.max(10, w / 16)
+  for (let k = -h; k < w + h; k += hs * 1.25) {
     const row = []
-    for (let t = 0; t < h; t += hs * 0.6) {
+    for (let t = 0; t < h; t += hs * 0.75) {
       const x = k + t * 0.75 + (Math.random() - 0.5) * hs * 0.4
       const y = t
       if (x > 0 && x < w && oval(x, y) > 0.05) row.push([x, y])
@@ -208,22 +208,39 @@ export default function SkyPortrait({ photoUrl, crop, captionStart, captionEnd, 
       const bh = bw * aspect
       const bx = (W - bw) / 2
       const by = H * 0.53 - bh / 2
-      const lw = Math.round(bw * dpr)
-      const lh = Math.round(bh * dpr)
+      const ls = Math.min(LITE ? 1 : Math.min(dpr, 1.5), (LITE ? 420 : 700) / bw)
+      const lw = Math.round(bw * ls)
+      const lh = Math.round(bh * ls)
       const L = prepare(img, crop, lw, lh)
+      // bake the pencil glow once, instead of re-glowing the whole drawing every frame
+      const glowSketch = document.createElement('canvas')
+      glowSketch.width = lw
+      glowSketch.height = lh
+      const gs = glowSketch.getContext('2d')
+      gs.shadowColor = 'rgba(255,120,175,0.85)'
+      gs.shadowBlur = 6 * ls
+      gs.drawImage(L.sketch, 0, 0)
+      // soft moonlight halo, created once
+      const halo = ctx.createRadialGradient(W / 2, by + bh * 0.48, 0, W / 2, by + bh * 0.48, bw * 0.8)
+      halo.addColorStop(0, 'rgba(255,150,195,0.28)')
+      halo.addColorStop(1, 'rgba(255,150,195,0)')
 
       const mk = () => { const c = document.createElement('canvas'); c.width = lw; c.height = lh; return c }
       const revSketch = mk()
       const revColor = mk()
       const rs = revSketch.getContext('2d')
       const rc = revColor.getContext('2d')
-      const tmp = document.createElement('canvas')
-      const tg = tmp.getContext('2d')
+      const buffers = new Map()
+      const buffer = (s) => {
+        if (!buffers.has(s)) { const c = document.createElement('canvas'); c.width = c.height = s; buffers.set(s, [c, c.getContext('2d')]) }
+        return buffers.get(s)
+      }
 
       // reveal the source layer through a soft round brush at (x, y)
       const dab = (src, dst, x, y, size) => {
-        const s = Math.max(4, Math.round(size))
-        if (tmp.width !== s) { tmp.width = s; tmp.height = s } else tg.clearRect(0, 0, s, s)
+        const s = Math.max(4, Math.round(size / 4) * 4)
+        const [tmp, tg] = buffer(s)
+        tg.clearRect(0, 0, s, s)
         tg.globalCompositeOperation = 'source-over'
         tg.drawImage(src, x - s / 2, y - s / 2, s, s, 0, 0, s, s)
         tg.globalCompositeOperation = 'destination-in'
@@ -238,7 +255,7 @@ export default function SkyPortrait({ photoUrl, crop, captionStart, captionEnd, 
       const sparks = []
       const start = performance.now()
       const lineSize = Math.max(7, lw / 52)
-      const hatchSize = Math.max(14, lw / 18)
+      const hatchSize = Math.max(18, lw / 9)
       const paintSize = Math.max(30, lw / 6.5)
 
       const frame = (now) => {
@@ -246,32 +263,29 @@ export default function SkyPortrait({ photoUrl, crop, captionStart, captionEnd, 
         const T = reduce ? T_END : now - start
         tip = null
 
+        let budget = LITE ? 22 : 60
         // 1) pencil outlines
         const nl = Math.floor(easeIO(clamp01((T - T_LINE) / LINE_MS)) * L.chain.length)
-        for (; iLine < nl; iLine++) { const [x, y] = L.chain[iLine]; dab(L.sketch, rs, x, y, lineSize); tip = [x, y] }
+        for (; iLine < nl && budget > 0; iLine++, budget--) { const [x, y] = L.chain[iLine]; dab(glowSketch, rs, x, y, lineSize); tip = [x, y] }
         // 2) shading
         const nh = Math.floor(clamp01((T - T_HATCH) / HATCH_MS) * L.hatch.length)
-        for (; iHatch < nh; iHatch++) { const [x, y] = L.hatch[iHatch]; dab(L.sketch, rs, x, y, hatchSize); tip = [x, y] }
+        for (; iHatch < nh && budget > 0; iHatch++, budget--) { const [x, y] = L.hatch[iHatch]; dab(glowSketch, rs, x, y, hatchSize); tip = [x, y] }
         // 3) watercolour painting
         const np = Math.floor(easeIO(clamp01((T - T_COLOR) / COLOR_MS)) * L.paint.length)
-        for (; iPaint < np; iPaint++) { const [x, y] = L.paint[iPaint]; dab(L.color, rc, x, y, paintSize * (0.8 + Math.random() * 0.5)); tip = [x, y] }
+        for (; iPaint < np && budget > 0; iPaint++, budget--) { const [x, y] = L.paint[iPaint]; dab(L.color, rc, x, y, paintSize * (0.8 + Math.random() * 0.5)); tip = [x, y] }
         const cp = clamp01((T - T_COLOR) / COLOR_MS)
 
         ctx.clearRect(0, 0, W, H)
         // soft moonlight halo behind the portrait
-        const halo = ctx.createRadialGradient(W / 2, by + bh * 0.48, 0, W / 2, by + bh * 0.48, bw * 0.8)
-        halo.addColorStop(0, `rgba(255,150,195,${0.1 + 0.18 * clamp01((T - T_LINE) / 4000)})`)
-        halo.addColorStop(1, 'rgba(255,150,195,0)')
+        ctx.globalAlpha = 0.35 + 0.65 * clamp01((T - T_LINE) / 4000)
         ctx.fillStyle = halo
-        ctx.fillRect(0, 0, W, H)
+        ctx.fillRect(W / 2 - bw * 0.8, by + bh * 0.48 - bw * 0.8, bw * 1.6, bw * 1.6)
+        ctx.globalAlpha = 1
 
         ctx.globalAlpha = 0.96
         ctx.drawImage(revColor, bx, by, bw, bh)
         ctx.globalAlpha = 1 - cp * 0.85
-        ctx.shadowColor = 'rgba(255,120,175,0.8)'
-        ctx.shadowBlur = 8 * (1 - cp)
         ctx.drawImage(revSketch, bx, by, bw, bh)
-        ctx.shadowBlur = 0
         ctx.globalAlpha = 1
 
         // golden frame + orbiting hearts
@@ -284,7 +298,7 @@ export default function SkyPortrait({ photoUrl, crop, captionStart, captionEnd, 
           ctx.save()
           ctx.strokeStyle = 'rgba(255,210,122,0.9)'
           ctx.shadowColor = '#ffb347'
-          ctx.shadowBlur = 16
+          ctx.shadowBlur = LITE ? 6 : 16
           ctx.lineWidth = 1.8
           ctx.beginPath()
           ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fp)
@@ -304,8 +318,8 @@ export default function SkyPortrait({ photoUrl, crop, captionStart, captionEnd, 
 
         // the glowing pencil / brush tip with sparkles
         if (tip) {
-          const x = bx + tip[0] / dpr
-          const y = by + tip[1] / dpr
+          const x = bx + tip[0] / ls
+          const y = by + tip[1] / ls
           for (let s = 0; s < 2; s++) sparks.push({ x, y, vx: (Math.random() - 0.5) * 1.8, vy: (Math.random() - 0.5) * 1.8 - 0.4, life: 1 })
           const painting = T > T_COLOR
           const R = painting ? 26 : 16
