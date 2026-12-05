@@ -83,6 +83,9 @@ export default function Sky({ stage }) {
         <div key={g} className={`sky-grad sky-${g} ${stage === g ? 'show' : ''}`} />
       ))}
       <div className="aurora" />
+      <div className={`nebula nebula-${stage}`}>
+        <i /><i /><i /><i />
+      </div>
       <canvas ref={canvasRef} className="stars" />
     </div>
   )

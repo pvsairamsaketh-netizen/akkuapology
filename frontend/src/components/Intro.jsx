@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import Envelope from './Envelope'
 import Typewriter from './Typewriter'
 import Lanterns from './Lanterns'
+import Tilt from './Tilt'
 import ParticleText from './ParticleText'
 
 export default function Intro({ content, onNext, onFirstTouch }) {
@@ -45,10 +46,16 @@ export default function Intro({ content, onNext, onFirstTouch }) {
               animate={{ opacity: 1, y: 0, rotateX: 0 }}
               transition={{ delay: 2.4, duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
             >
-              <div className={phase === 'name' ? 'float' : ''}>
-                <Envelope shake={phase === 'shaking'} onClick={tap} label="Tap the letter">
-                  <div className="peek-text">for my Bubu…</div>
-                </Envelope>
+              <div className="env-pedestal">
+                <span className="halo h1" /><span className="halo h2" /><span className="halo h3" />
+                <div className={phase === 'name' ? 'float' : ''}>
+                  <Tilt className="env-tilt" max={14}>
+                    <Envelope shake={phase === 'shaking'} onClick={tap} label="Tap the letter">
+                      <div className="peek-text">for my Bubu…</div>
+                    </Envelope>
+                  </Tilt>
+                </div>
+                <span className="pedestal-light" />
               </div>
               {phase === 'name' && <p className="hint pulse-text">{t.hint}</p>}
             </motion.div>

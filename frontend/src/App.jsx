@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { fetchContent, FALLBACK } from './api'
+import { heartBurst } from './components/confetti'
 import Sky from './components/Sky'
 import FloatingHearts from './components/FloatingHearts'
 import CursorTrail from './components/CursorTrail'
@@ -9,6 +10,7 @@ import Story from './components/Story'
 import Loader from './components/Loader'
 import Letter from './components/Letter'
 import Surprise from './components/Surprise'
+import HeartPortal from './components/HeartPortal'
 
 const STAGES = ['intro', 'story', 'loading', 'letter', 'surprise']
 
@@ -46,7 +48,7 @@ export default function App() {
     const s = new URLSearchParams(window.location.search).get('stage')
     return STAGES.includes(s) ? s : 'intro'
   })
-  const [opened, setOpened] = useState(!FALLBACK.music)
+  const [opened, setOpened] = useState(false)
   const audioRef = useRef(null)
   const playing = useRef(false)
   useMagnetic()
@@ -105,6 +107,7 @@ export default function App() {
   const open = () => {
     startMusic()
     setOpened(true)
+    heartBurst({ particleCount: 140, spread: 360, startVelocity: 30, origin: { x: 0.5, y: 0.5 } })
   }
 
   const go = (s) => () => setStage(s)
@@ -127,15 +130,32 @@ export default function App() {
             transition={{ duration: 1 }}
             aria-label="Tap to begin"
           >
+            <div className="gate-aurora" />
             <motion.span className="gate-eyebrow" initial={{ opacity: 0, letterSpacing: '1em' }} animate={{ opacity: 1, letterSpacing: '0.45em' }} transition={{ duration: 1.8 }}>
               ✦ for {content.herName} ✦
             </motion.span>
-            <span className="gate-heart">
-              <i /><i />
-              <b>❤</b>
-            </span>
-            <motion.span className="gate-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
+            <motion.div className="gate-orb" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.6, ease: [0.2, 0.8, 0.2, 1] }}>
+              <svg className="gate-ring" viewBox="0 0 200 200" aria-hidden>
+                <defs>
+                  <path id="gateRingPath" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" />
+                </defs>
+                <circle cx="100" cy="100" r="94" className="gate-ring-line" />
+                <circle cx="100" cy="100" r="74" className="gate-ring-line dashed" />
+                <text className="gate-ring-text">
+                  <textPath href="#gateRingPath">{`made with love by ${content.hisName || 'Saki'} ✦ only for ${content.herName} ✦ forever & always ✦ `}</textPath>
+                </text>
+              </svg>
+              <span className="gate-orbit"><em>💗</em><em>✨</em><em>💕</em></span>
+              <span className="gate-heart">
+                <i /><i />
+                <b>❤</b>
+              </span>
+            </motion.div>
+            <motion.span className="gate-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
               tap anywhere to begin
+            </motion.span>
+            <motion.span className="gate-sound" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }}>
+              🎧 sound on, please
             </motion.span>
           </motion.button>
         )}
@@ -150,6 +170,8 @@ export default function App() {
           {stage === 'surprise' && <Surprise content={content} onReplay={go('intro')} />}
         </motion.main>
       </AnimatePresence>}
+
+      <HeartPortal trigger={stage} />
     </>
   )
 }
