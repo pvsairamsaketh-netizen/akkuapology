@@ -151,6 +151,26 @@
       "to keep falling for you, again and again"
     ]
   },
+  "movie": {
+    "button": "🎬 one last scene",
+    "theEnd": "The End",
+    "twist": "…or just the beginning 💗",
+    "title": "Akku & Saki — A Love Story",
+    "credits": [
+      ["Starring", "Akku, the girl who lights up every sky"],
+      ["and", "Saki, the boy who is very, very sorry"],
+      ["Written & Directed by", "Saki"],
+      ["Inspired by", "Bubu & Dudu 🐻"],
+      ["Special thanks", "the pink teddy 🧸"],
+      ["Music", "Enna Solla 🎶"],
+      ["Filmed on location", "in Saki’s heart"],
+      ["Lanterns, stars & fireworks", "lit for one person only"],
+      ["", "No hearts were broken in the making of this film."],
+      ["", "(Just one — and it’s being fixed, forever.)"],
+      ["Coming soon", "Forever 💍"]
+    ],
+    "final": "♡ I love you, Akku ♡"
+  },
   "portrait": {
     "photo": "img4",
     "crop": [0.04, 0.13, 0.74, 0.52],

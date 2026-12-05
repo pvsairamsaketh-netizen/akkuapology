@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { fetchContent, FALLBACK } from './api'
-import { heartBurst } from './components/confetti'
+import { heartBurst, heartbeat } from './components/confetti'
 import Sky from './components/Sky'
 import FloatingHearts from './components/FloatingHearts'
 import CursorTrail from './components/CursorTrail'
@@ -11,6 +11,7 @@ import Loader from './components/Loader'
 import Letter from './components/Letter'
 import Surprise from './components/Surprise'
 import HeartPortal from './components/HeartPortal'
+import PhoneMagic, { enableMotion } from './components/PhoneMagic'
 
 const STAGES = ['intro', 'story', 'loading', 'letter', 'surprise']
 
@@ -60,6 +61,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.stage = stage
     window.scrollTo({ top: 0 })
+    if (opened) heartbeat(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage])
 
   // Hidden background song: gentle fade-in, loops, pauses while the app is in the background.
@@ -106,6 +109,8 @@ export default function App() {
 
   const open = () => {
     startMusic()
+    enableMotion()
+    heartbeat(2)
     setOpened(true)
     heartBurst({ particleCount: 140, spread: 360, startVelocity: 30, origin: { x: 0.5, y: 0.5 } })
   }
@@ -118,6 +123,7 @@ export default function App() {
       <FloatingHearts />
       <div className="grain" aria-hidden />
       <CursorTrail />
+      <PhoneMagic />
 
       {content.music && <audio ref={audioRef} src={content.music} loop preload="auto" playsInline />}
 

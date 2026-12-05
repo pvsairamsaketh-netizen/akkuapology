@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import Envelope from './Envelope'
 import { sendResponse } from '../api'
-import { heartBurst, heartRain } from './confetti'
+import { heartBurst, heartRain, heartbeat } from './confetti'
 import Fireworks from './Fireworks'
 
 function Petals({ n = 16 }) {
@@ -84,6 +84,7 @@ export default function Letter({ content, onNext }) {
     setPhase('forgiven')
     heartBurst()
     heartRain(2200)
+    heartbeat(3)
   }
 
   let offset = 0

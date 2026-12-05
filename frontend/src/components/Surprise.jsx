@@ -8,9 +8,10 @@ import Fireworks from './Fireworks'
 import Tilt from './Tilt'
 import ReasonJar from './ReasonJar'
 import WishSky from './WishSky'
+import MovieEnding from './MovieEnding'
 import { HugScene } from './Scenes'
 import SkyPortrait from './SkyPortrait'
-import { heartBurst, heartRain } from './confetti'
+import { heartBurst, heartRain, heartbeat } from './confetti'
 import { useHold } from './hooks'
 import { sendResponse } from '../api'
 
@@ -96,6 +97,7 @@ function PromiseHold({ promise, onSealed }) {
     heartBurst({ particleCount: 220, spread: 160, origin: { y: 0.7 } })
     heartRain(3500)
     sendResponse('promise_accepted')
+    heartbeat(3)
     onSealed()
   })
   if (sealed) return <motion.p className="sealed-text" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring' }}>{promise.sealed}</motion.p>
@@ -125,6 +127,7 @@ export default function Surprise({ content, onReplay }) {
   const [lb, setLb] = useState(null)
   const [sealed, setSealed] = useState(false)
   const [portrait, setPortrait] = useState(false)
+  const [movie, setMovie] = useState(false)
   const finaleRef = useRef(null)
   const photos = content.photos || []
   const S = content.surprise
@@ -186,6 +189,11 @@ export default function Surprise({ content, onReplay }) {
                 <div className="final-hug"><HugScene /></div>
                 <p className="final-sign">— {content.fromName} 🐻💗</p>
                 {content.wishes && <WishSky wishes={content.wishes} />}
+                {content.movie && (
+                  <motion.button className="btn-love big shine movie-btn" onClick={() => setMovie(true)} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                    {content.movie.button}
+                  </motion.button>
+                )}
                 <Fireworks duration={9000} rate={420} />
               </motion.div>
             )}
@@ -205,6 +213,10 @@ export default function Surprise({ content, onReplay }) {
             onDone={() => { setPortrait(false); setSealed(true) }}
           />
         )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {movie && <MovieEnding movie={content.movie} onClose={() => setMovie(false)} />}
       </AnimatePresence>
 
       <AnimatePresence>

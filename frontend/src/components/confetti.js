@@ -36,3 +36,11 @@ export function heartRain(ms = 2500) {
     if (Date.now() < end) requestAnimationFrame(frame)
   })()
 }
+
+/** A real heartbeat on the phone: lub-dub, lub-dub. Silently ignored where unsupported. */
+export function heartbeat(times = 2) {
+  const one = [70, 110, 90]
+  const pattern = []
+  for (let i = 0; i < times; i++) pattern.push(...one, 520)
+  try { navigator.vibrate?.(pattern) } catch { /* not supported */ }
+}
